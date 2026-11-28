@@ -3,10 +3,13 @@ import type { Search } from '#jar/args'
 import { Classifiers, type Names } from '#jar/classifiers'
 import { type Parts, partsOf } from '#jar/entity'
 import { digits, fieldsOf, idOf, type Spinta, text } from '#jar/spinta'
+import type { Source } from '#markdown'
 
 /** The attribution CC BY 4.0 asks of every answer built from the register. */
-export const SOURCE =
-  'Registrų centras, Juridinių asmenų registras (open data, get.data.gov.lt, CC BY 4.0)'
+export const SOURCE: Source = {
+  name: 'Registrų centras, Juridinių asmenų registras (open data, get.data.gov.lt)',
+  licence: 'CC BY 4.0',
+}
 
 const ENTITY_MODEL = 'jar/iregistruoti/JuridinisAsmuo'
 
@@ -33,7 +36,7 @@ export type Company = {
   status_since: string
   registered: string
   deregistered: string
-} & Parts & { source: string }
+} & Parts
 
 type EntityRow = {
   id: string
@@ -96,7 +99,6 @@ export class Register {
       registered: e.registered,
       deregistered: e.deregistered,
       ...parts,
-      source: SOURCE,
     }
   }
 }

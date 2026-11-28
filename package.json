@@ -48,5 +48,17 @@
     "mcp",
     "model-context-protocol",
     "claude"
-  ]
+  ],
+  "lietuva": {
+    "domain": "registrucentras.lt",
+    "title": "Registrų centras",
+    "kind": "Juridinių asmenų registras",
+    "summary": "Find a company by name or code, read its record and latest financial statements.",
+    "description": "Register of Legal Entities: find a company by name or code, read its record and latest financial statements, and see whether it is late filing them.",
+    "tags": [
+      "open data",
+      "registry"
+    ],
+    "dataLicence": "Registrų centras open data, CC BY 4.0"
+  }
 }

@@ -1,4 +1,4 @@
-import { NoEntityError } from '#errors'
+import { NoEntityError } from '#errors/no-entity-error'
 import type { Search } from '#jar/args'
 import { Classifiers, type Names } from '#jar/classifiers'
 import { type Parts, partsOf } from '#jar/entity'

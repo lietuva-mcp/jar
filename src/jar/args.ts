@@ -1,4 +1,4 @@
-import { ArgumentError } from '#errors'
+import { ArgumentError } from '#errors/argument-error'
 import { quoted } from '#jar/spinta'
 
 export const DEFAULT_ENTITIES = 10

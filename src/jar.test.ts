@@ -4,6 +4,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { configFrom } from '#config'
 import { BusyError } from '#errors/busy-error'
 import { quoted } from '#jar/spinta'
+import { today } from '#markdown'
 import { serverFor } from '#serve'
 import { MAX_QUEUE_MS, PACE_MS, Pacer } from '#site/pacer'
 import { FakeSite } from '#test/fake-site'
@@ -15,17 +16,18 @@ test('a search by name answers registered entities, their form and status named'
   const { client, register } = await world()
   const answer = await client.call('jar_search', { query: '  Selan ' })
   assert.equal(answer.isError, false, answer.text)
-  assert.deepEqual(answer.json.entities, [
-    {
-      code: '308105472',
-      name: 'Selan, UAB',
-      form: 'Uždaroji akcinė bendrovė',
-      status: 'Teisinis statusas neįregistruotas',
-      registered: '2026-08-18',
-      deregistered: '',
-    },
-  ])
-  assert.match(String(answer.json.source), /CC BY 4\.0/, 'the register named under its licence')
+  assert.equal(
+    answer.text,
+    [
+      '## Legal entities: "Selan", 1 found',
+      '',
+      '| Code | Name | Legal form | Legal status | Registered | Deregistered |',
+      '| --- | --- | --- | --- | --- | --- |',
+      '| 308105472 | Selan, UAB | Uždaroji akcinė bendrovė | Teisinis statusas neįregistruotas | 2026-08-18 | — |',
+      '',
+      `_Source: Registrų centras, Juridinių asmenų registras (open data, get.data.gov.lt), CC BY 4.0, read ${today()}._`,
+    ].join('\n'),
+  )
   assert.equal(
     register.asked('ja_pavadinimas.lower().contains("selan")&isreg_data=null'),
     1,
@@ -37,15 +39,53 @@ test('a search includes deregistered entities only when asked', async () => {
   const { client } = await world()
   const answer = await client.call('jar_search', { query: 'selan', include_deregistered: true })
   assert.equal(answer.isError, false, answer.text)
-  assert.match(answer.text, /"status":"Išregistruotas"/)
-  assert.match(answer.text, /"deregistered":"2023-10-10"/)
+  assert.match(answer.text, /^## Legal entities: "selan", deregistered included, 2 found\n/)
+  assert.match(
+    answer.text,
+    /\n\| 302578671 \| UAB "Selana" \| Uždaroji akcinė bendrovė \| Išregistruotas \| 2011-01-04 \| 2023-10-10 \|\n/,
+  )
+})
+
+test('a search that fills its limit says so, as more may match', async () => {
+  const { client } = await world()
+  const answer = await client.call('jar_search', {
+    query: 'selan',
+    include_deregistered: true,
+    limit: 2,
+  })
+  assert.equal(answer.isError, false, answer.text)
+  assert.match(
+    answer.text,
+    /^## Legal entities: "selan", deregistered included, 2 found, the limit\n/,
+  )
+})
+
+test('a search that finds nothing is one sentence saying what was searched', async () => {
+  const { client } = await world()
+  const said = async (args: Record<string, unknown>) => {
+    const answer = await client.call('jar_search', args)
+    assert.equal(answer.isError, false, answer.text)
+    return answer.text
+  }
+  assert.equal(
+    await said({ query: 'nėra tokios' }),
+    'No registered legal entity has "nėra tokios" in its name.',
+  )
+  assert.equal(
+    await said({ query: 'nėra tokios', include_deregistered: true }),
+    'No legal entity, registered or deregistered, has "nėra tokios" in its name.',
+  )
+  assert.equal(
+    await said({ query: '111111111' }),
+    'No legal entity, registered or deregistered, has the code 111111111.',
+  )
 })
 
 test("a digits-only query is the entity's code", async () => {
   const { client, register } = await world()
   const answer = await client.call('jar_search', { query: '308105472' })
   assert.equal(answer.isError, false, answer.text)
-  assert.match(answer.text, /"code":"308105472"/)
+  assert.match(answer.text, /\n\| 308105472 \| Selan, UAB \|/)
   assert.equal(register.asked('ja_kodas=308105472'), 1, register.seen.join(' '))
 })
 

@@ -17,6 +17,7 @@ Zero dependencies: Node's own `fetch`, and nothing else.
 | `jar_search` | Legal entities (companies, partnerships, associations, public bodies) by a part of their name, in any case, or by their code: up to 20, each with its code, name, legal form, legal status and registration date. Entities that left the register only when asked for. |
 | `jar_company` | One entity by its code: name, legal form, legal status and since when, registration and deregistration dates, registered office address, authorised capital, whether it is late filing its financial statements, and its last 3 years' balance sheet and profit and loss statement as last filed. |
 
+Answers are Markdown: a heading naming what was asked, a table or `**Label:** value` lines, and the source last.
 Forms, statuses and statement lines are in Lithuanian, as the register writes them; amounts are in euros.
 
 What it does not do: name managers, owners or employees (they are not in the open data), or log in to anything.
@@ -68,8 +69,9 @@ Hosting it for other people? Set `LIETUVA_MCP_OPERATOR` to your name, such as `e
 ## The data
 
 The register is Registrų centras' open data, published on [get.data.gov.lt](https://get.data.gov.lt) under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Every answer carries its attribution in a `source` field:
-`Registrų centras, Juridinių asmenų registras (open data, get.data.gov.lt, CC BY 4.0)`. Pass it on with what you use.
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Every answer is Markdown and ends with its attribution:
+`_Source: Registrų centras, Juridinių asmenų registras (open data, get.data.gov.lt), CC BY 4.0, read <date>._` Pass it
+on with what you use.
 
 ---
 

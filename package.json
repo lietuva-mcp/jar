@@ -1,6 +1,6 @@
 {
   "name": "@lietuva-mcp/jar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lithuania's Register of Legal Entities for Claude and any MCP client: find a company by name or code and read its card (status, office, capital, financial statements) from Registrų centras' open data. Zero dependencies.",
   "type": "module",
   "imports": {

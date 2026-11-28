@@ -1,10 +1,8 @@
-import {
-  FaultError,
-  RedirectedError,
-  RefusedError,
-  UnreachableError,
-  UnreadableError,
-} from '#errors'
+import { FaultError } from '#errors/fault-error'
+import { RedirectedError } from '#errors/redirected-error'
+import { RefusedError } from '#errors/refused-error'
+import { UnreachableError } from '#errors/unreachable-error'
+import { UnreadableError } from '#errors/unreadable-error'
 import { isRecord, messageOf } from '#mcp/server'
 import { Pacer } from '#site/pacer'
 

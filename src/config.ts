@@ -1,4 +1,4 @@
-import { ConfigError } from '#errors'
+import { ConfigError } from '#errors/config-error'
 import { PACE_MS } from '#site/pacer'
 import { VERSION } from '#version'
 

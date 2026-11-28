@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { configFrom } from '#config'
-import { BusyError } from '#errors'
+import { BusyError } from '#errors/busy-error'
 import { quoted } from '#jar/spinta'
 import { serverFor } from '#serve'
 import { MAX_QUEUE_MS, PACE_MS, Pacer } from '#site/pacer'
-import { FakeSite } from '#test/fixture'
+import { FakeSite } from '#test/fake-site'
 import { closeWorlds, TEST_PACE_MS, world } from '#test/register'
 
 afterEach(closeWorlds)

@@ -1,5 +1,5 @@
 import type { Config } from '#config'
-import { ConfigError } from '#errors'
+import { ConfigError } from '#errors/config-error'
 import { Register } from '#jar/register'
 import { Spinta } from '#jar/spinta'
 import { companyTool, searchTool } from '#jar/tools'

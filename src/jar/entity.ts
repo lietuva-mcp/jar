@@ -1,6 +1,6 @@
-import { TooManyLinesError } from '#errors'
+import { TooManyLinesError } from '#errors/too-many-lines-error'
 import { lastBy, officeAddress } from '#jar/address'
-import { amount, fieldsOf, quoted, type Spinta, text } from '#jar/spinta'
+import { amount, fieldsOf, type Query, quoted, type Spinta, text } from '#jar/spinta'
 import { latest, STATEMENT_FIELDS, type Statement, statementRow } from '#jar/statements'
 
 const BALANCE_MODEL = 'jar/balanso_ataskaitos/BalansoAtaskaita'
@@ -33,8 +33,8 @@ export async function partsOf(api: Spinta, id: string, signal: AbortSignal): Pro
   const address = await officeAddress(api, filter, signal)
   const capital = await capitalOf(api, filter, signal)
   const late = await lateFiling(api, filter, signal)
-  const balance = await statements(api, BALANCE_MODEL, filter, signal)
-  const profit = await statements(api, PROFIT_MODEL, filter, signal)
+  const balance = await statements(api, { model: BALANCE_MODEL, filter }, signal)
+  const profit = await statements(api, { model: PROFIT_MODEL, filter }, signal)
   return {
     address,
     capital,
@@ -79,14 +79,9 @@ async function lateFiling(api: Spinta, filter: string, signal: AbortSignal): Pro
   return rows.length > 0
 }
 
-async function statements(
-  api: Spinta,
-  model: string,
-  filter: string,
-  signal: AbortSignal,
-): Promise<Statement[]> {
+async function statements(api: Spinta, query: Query, signal: AbortSignal): Promise<Statement[]> {
   const rows = await api.rows(
-    { model, filter: `${filter}&${STATEMENT_FIELDS}&limit(${STATEMENT_LIMIT})` },
+    { model: query.model, filter: `${query.filter}&${STATEMENT_FIELDS}&limit(${STATEMENT_LIMIT})` },
     statementRow,
     signal,
   )

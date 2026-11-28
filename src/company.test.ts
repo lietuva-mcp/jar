@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { BALANCE, closeWorlds, PROFIT, type World, world } from '#test/register'
+import { BALANCE, closeWorlds, type Filing, PROFIT, type World, world } from '#test/register'
 
 afterEach(closeWorlds)
 
@@ -10,12 +10,12 @@ async function company(made: World, code: string): Promise<Record<string, unknow
   return answer.json
 }
 
-function year(name: string, y: string, filed: string, lines: [string, number][]) {
+function year(filing: Filing, lines: [string, number][]) {
   return {
-    name,
-    from: `${y}-01-01`,
-    to: `${y}-12-31`,
-    filed,
+    name: filing.standard,
+    from: `${filing.year}-01-01`,
+    to: `${filing.year}-12-31`,
+    filed: filing.filed,
     lines: lines.map(([line, amount]) => ({ name: line, amount })),
   }
 }
@@ -55,21 +55,21 @@ test("a company's statements are its last three years, each as last filed", asyn
   const made = await world()
   const got = await company(made, '304852466')
   assert.deepEqual(got.profit_and_loss, [
-    year(PROFIT, '2024', '2025-10-30', [
+    year({ standard: PROFIT, year: '2024', filed: '2025-10-30' }, [
       ['PARDAVIMO PAJAMOS', 62066],
       ['GRYNASIS PELNAS (NUOSTOLIAI)', 4437],
     ]),
-    year(PROFIT, '2023', '2024-07-24', [
+    year({ standard: PROFIT, year: '2023', filed: '2024-07-24' }, [
       ['PARDAVIMO PAJAMOS', 2400],
       ['GRYNASIS PELNAS (NUOSTOLIAI)', 193],
     ]),
-    year(PROFIT, '2022', '2023-06-01', [
+    year({ standard: PROFIT, year: '2022', filed: '2023-06-01' }, [
       ['PARDAVIMO PAJAMOS', 1000],
       ['GRYNASIS PELNAS (NUOSTOLIAI)', -1687],
     ]),
   ])
   assert.deepEqual(got.balance_sheets, [
-    year(BALANCE, '2024', '2025-10-30', [
+    year({ standard: BALANCE, year: '2024', filed: '2025-10-30' }, [
       ['TRUMPALAIKIS TURTAS', 13532],
       ['NUOSAVAS KAPITALAS', 8000],
     ]),

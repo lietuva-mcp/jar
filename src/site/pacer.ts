@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises'
-import { BusyError } from '#errors'
+import { BusyError } from '#errors/busy-error'
 
 /**
  * The least time between two requests this server sends the API: at 100 ms it answered 429, and 500 now and then,

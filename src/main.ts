@@ -1,5 +1,5 @@
 import { configFrom } from '#config'
-import { ConfigError } from '#errors'
+import { ConfigError } from '#errors/config-error'
 import type { McpServer } from '#mcp/server'
 import { serverFor } from '#serve'
 

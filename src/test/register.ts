@@ -3,7 +3,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { configFrom } from '#config'
 import { serverFor } from '#serve'
-import { Client, FakeSite, html, json, redirect } from '#test/fixture'
+import { Client } from '#test/client'
+import { FakeSite, html, json, redirect } from '#test/fake-site'
 
 export type Row = Record<string, unknown>
 
@@ -65,15 +66,26 @@ const moved: Row = {
 export const PROFIT = 'PELNO (NUOSTOLIŲ) ATASKAITA (Trumpa)'
 export const BALANCE = 'BALANSAS (Sutrumpintas)'
 
+/** One statement filed for one year. */
+export type Filing = { standard: string; year: string; filed: string }
+
+/** Pikselana's filings: its profit and loss for four years, 2023's filed twice, and one balance sheet. */
+const PROFIT_2021: Filing = { standard: PROFIT, year: '2021', filed: '2022-05-27' }
+const PROFIT_2022: Filing = { standard: PROFIT, year: '2022', filed: '2023-06-01' }
+const PROFIT_2023: Filing = { standard: PROFIT, year: '2023', filed: '2024-05-01' }
+const PROFIT_2023_REFILED: Filing = { standard: PROFIT, year: '2023', filed: '2024-07-24' }
+const PROFIT_2024: Filing = { standard: PROFIT, year: '2024', filed: '2025-10-30' }
+const BALANCE_2024: Filing = { standard: BALANCE, year: '2024', filed: '2025-10-30' }
+
 /** One line of a statement filed for one year. */
-function line(kind: string, year: string, filed: string, name: string, value: unknown): Row {
+function line(filing: Filing, name: string, value: unknown): Row {
   return {
-    standard_name: kind,
+    standard_name: filing.standard,
     line_name: name,
     reiksme: value,
-    laikotarpis_nuo: `${year}-01-01`,
-    laikotarpis_iki: `${year}-12-31`,
-    reg_date: filed,
+    laikotarpis_nuo: `${filing.year}-01-01`,
+    laikotarpis_iki: `${filing.year}-12-31`,
+    reg_date: filing.filed,
   }
 }
 
@@ -108,6 +120,11 @@ function entities(has: (s: string) => boolean): Row[] {
  * with its statements, which it filed for four years and refiled once) and the others, out of order.
  */
 function companyParts(model: string, has: (s: string) => boolean): Row[] {
+  return model.startsWith('ar/') ? addressRows(model, has) : entityRows(model, has)
+}
+
+/** The entity's own rows, each asked by its row id: its offices, capital, lateness and statements. */
+function entityRows(model: string, has: (s: string) => boolean): Row[] {
   const asked = (id: string) => has(`juridinis_asmuo._id="${id}"`)
   switch (true) {
     case model === 'jar/buveines/Buveine' && asked('id-selan'):
@@ -123,6 +140,55 @@ function companyParts(model: string, has: (s: string) => boolean): Row[] {
         { adresas: ref('address-moved'), adresas_nuo: '2024-03-01' },
         { adresas: ref('address-first'), adresas_nuo: '2015-05-05' },
       ]
+    case model === 'jar/ja_kapitalas/JuridinisAsmuoKapitalas' && asked('id-selan'):
+      return [
+        { reiksme: 2500.0, valiuta: 'Eur', data_nuo: '2026-10-01' },
+        { reiksme: 1000.0, valiuta: 'Eur', data_nuo: '2026-08-18' },
+      ]
+    case model === 'jar/ja_kapitalas/JuridinisAsmuoKapitalas' && asked('id-moved'):
+      return [
+        { reiksme: 1000, valiuta: 'Eur', data_nuo: '2015-05-05' },
+        { reiksme: 9000, valiuta: 'Eur', data_nuo: '2024-03-01' },
+        { reiksme: 4000, valiuta: 'Eur', data_nuo: '2019-01-01' },
+      ]
+    case model === 'jar/pelno_ataskaitos/PelnoAtaskaita' && asked('id-big'):
+      return Array.from({ length: 1000 }, (_, i) =>
+        line(
+          { standard: PROFIT, year: String(1000 + i), filed: '2026-01-01' },
+          'PARDAVIMO PAJAMOS',
+          i,
+        ),
+      )
+    case model === 'jar/fa_veluojantys/VeluojantisPateikti' &&
+      asked('id-pikselana') &&
+      has('veluojantis_iki=null'):
+      return [{ veluojantis_iki: null }]
+    case model === 'jar/balanso_ataskaitos/BalansoAtaskaita' && asked('id-pikselana'):
+      return [
+        line(BALANCE_2024, 'TRUMPALAIKIS TURTAS', 13532),
+        line(BALANCE_2024, 'NUOSAVAS KAPITALAS', 8000),
+      ]
+    case model === 'jar/pelno_ataskaitos/PelnoAtaskaita' && asked('id-pikselana'):
+      return [
+        line(PROFIT_2021, 'PARDAVIMO PAJAMOS', 0),
+        line(PROFIT_2023, 'PARDAVIMO PAJAMOS', 2000),
+        line(PROFIT_2023_REFILED, 'PARDAVIMO PAJAMOS', 2400),
+        line(PROFIT_2024, 'PARDAVIMO PAJAMOS', 62066),
+        line(PROFIT_2023_REFILED, 'GRYNASIS PELNAS (NUOSTOLIAI)', 193),
+        line(PROFIT_2023, 'GRYNASIS PELNAS (NUOSTOLIAI)', 100),
+        line(PROFIT_2023, 'KITOS VEIKLOS PAJAMOS', 50),
+        line(PROFIT_2024, 'GRYNASIS PELNAS (NUOSTOLIAI)', 4437),
+        line(PROFIT_2023_REFILED, 'GRYNASIS PELNAS (NUOSTOLIAI)', 193),
+        line(PROFIT_2022, 'PARDAVIMO PAJAMOS', 1000),
+        line(PROFIT_2022, 'GRYNASIS PELNAS (NUOSTOLIAI)', -1687),
+      ]
+  }
+  return []
+}
+
+/** The address register's rows: the premises, buildings, streets and places the offices are at. */
+function addressRows(model: string, has: (s: string) => boolean): Row[] {
+  switch (true) {
     case model === 'ar/patalpa/Patalpa' && has('aob_kodas._id="address-selan"'):
       return [{ pastatas: ref('building-selan'), patalpos_nr: '3' }]
     case model === 'ar/pastatas/Pastatas' && has('_id="building-selan"'):
@@ -161,44 +227,6 @@ function companyParts(model: string, has: (s: string) => boolean): Row[] {
       return [{ pavadinimas: 'Vilnius', pavadinimas_k: 'Vilniaus', tipo_santrumpa: 'm.' }]
     case model === 'ar/gyvenamojivietove/GyvenamojiVietove' && has('_id="village"'):
       return [{ pavadinimas: 'Pikeliškės', pavadinimas_k: 'Pikeliškių', tipo_santrumpa: 'k.' }]
-    case model === 'jar/ja_kapitalas/JuridinisAsmuoKapitalas' && asked('id-selan'):
-      return [
-        { reiksme: 2500.0, valiuta: 'Eur', data_nuo: '2026-10-01' },
-        { reiksme: 1000.0, valiuta: 'Eur', data_nuo: '2026-08-18' },
-      ]
-    case model === 'jar/ja_kapitalas/JuridinisAsmuoKapitalas' && asked('id-moved'):
-      return [
-        { reiksme: 1000, valiuta: 'Eur', data_nuo: '2015-05-05' },
-        { reiksme: 9000, valiuta: 'Eur', data_nuo: '2024-03-01' },
-        { reiksme: 4000, valiuta: 'Eur', data_nuo: '2019-01-01' },
-      ]
-    case model === 'jar/pelno_ataskaitos/PelnoAtaskaita' && asked('id-big'):
-      return Array.from({ length: 1000 }, (_, i) =>
-        line(PROFIT, String(1000 + i), '2026-01-01', 'PARDAVIMO PAJAMOS', i),
-      )
-    case model === 'jar/fa_veluojantys/VeluojantisPateikti' &&
-      asked('id-pikselana') &&
-      has('veluojantis_iki=null'):
-      return [{ veluojantis_iki: null }]
-    case model === 'jar/balanso_ataskaitos/BalansoAtaskaita' && asked('id-pikselana'):
-      return [
-        line(BALANCE, '2024', '2025-10-30', 'TRUMPALAIKIS TURTAS', 13532),
-        line(BALANCE, '2024', '2025-10-30', 'NUOSAVAS KAPITALAS', 8000),
-      ]
-    case model === 'jar/pelno_ataskaitos/PelnoAtaskaita' && asked('id-pikselana'):
-      return [
-        line(PROFIT, '2021', '2022-05-27', 'PARDAVIMO PAJAMOS', 0),
-        line(PROFIT, '2023', '2024-05-01', 'PARDAVIMO PAJAMOS', 2000),
-        line(PROFIT, '2023', '2024-07-24', 'PARDAVIMO PAJAMOS', 2400),
-        line(PROFIT, '2024', '2025-10-30', 'PARDAVIMO PAJAMOS', 62066),
-        line(PROFIT, '2023', '2024-07-24', 'GRYNASIS PELNAS (NUOSTOLIAI)', 193),
-        line(PROFIT, '2023', '2024-05-01', 'GRYNASIS PELNAS (NUOSTOLIAI)', 100),
-        line(PROFIT, '2023', '2024-05-01', 'KITOS VEIKLOS PAJAMOS', 50),
-        line(PROFIT, '2024', '2025-10-30', 'GRYNASIS PELNAS (NUOSTOLIAI)', 4437),
-        line(PROFIT, '2023', '2024-07-24', 'GRYNASIS PELNAS (NUOSTOLIAI)', 193),
-        line(PROFIT, '2022', '2023-06-01', 'PARDAVIMO PAJAMOS', 1000),
-        line(PROFIT, '2022', '2023-06-01', 'GRYNASIS PELNAS (NUOSTOLIAI)', -1687),
-      ]
   }
   return []
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lietuva-mcp/jar",
+  "title": "Registrų centras: company register",
+  "description": "Lithuanian company register: find a company, its status, address and financial statements.",
+  "websiteUrl": "https://lietuva.dev/mcp/jar",
+  "repository": {
+    "url": "https://github.com/lietuva-mcp/jar",
+    "source": "github"
+  },
+  "version": "0.2.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@lietuva-mcp/jar",
+      "version": "0.2.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -357,8 +357,12 @@ test('the API is asked at most once per pace, a fault asked again in its turn, t
   assert.equal(rest.length, 3, register.seen.join(' '))
   assert.ok((first ?? Number.POSITIVE_INFINITY) - started < PACE_MS, 'the first request waited')
   rest.forEach((at, i) => {
-    const gap = at - (register.arrived[i] ?? 0)
-    assert.ok(gap >= PACE_MS - 5, `request ${i + 2} came ${gap.toFixed(0)} ms after the one before`)
+    // Held to the first call, not to the request before: one that arrives late shortens the gap after it, never this.
+    const since = at - started
+    assert.ok(
+      since >= PACE_MS * (i + 1) - 1,
+      `request ${i + 2} came ${since.toFixed(0)} ms after the first call`,
+    )
   })
 })
 

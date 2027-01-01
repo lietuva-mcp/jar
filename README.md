@@ -8,6 +8,8 @@ on get.data.gov.lt.
 
 Zero dependencies: Node's own `fetch`, and nothing else.
 
+**Lietuviškai:** Juridinių asmenų registro atviri duomenys: įmonės paieška pagal pavadinimą ar kodą, teisinis statusas, adresas, įstatinis kapitalas, paskutinių metų balansas bei pelno ataskaita ir ar įmonė vėluoja jas pateikti. Kaip įsidiegti: [lietuva.dev/lt/mcp/jar](https://lietuva.dev/lt/mcp/jar).
+
 ---
 
 ## What it can do
